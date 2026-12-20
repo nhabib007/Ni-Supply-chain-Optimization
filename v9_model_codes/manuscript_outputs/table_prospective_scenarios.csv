@@ -1,0 +1,37 @@
+Demand path,Point,f1_MUSD_PV,f2_ktCO2e,f4_riskt,f4_vs_S0F_pct,f1_vs_S0F_pct,mean_HHI,changes,allied_t_2030,China_share_2030
+low,S0F business as usual,241.44,59.07,10694,0,0,6440,,0,0.791
+low,S1F least cost,228.5,57.82,9550,-10.7,-5.36,5617,5,0,0.676
+low,S1F risk floor,238.65,57.45,7027,-34.3,-1.15,2827,2,0,0.329
+low,S2 least cost,228.5,57.82,9550,-10.7,-5.36,5617,5,0,0.676
+low,S2 at S1F floor,238.65,57.45,7028,-34.3,-1.15,2827,2,0,0.329
+low,S2 risk floor,277.74,55.41,6099,-43.0,15.04,3256,6,1800,0.0
+low,S2D least cost,228.5,57.82,9550,-10.7,-5.36,5617,8,0,0.676
+low,S2D risk floor (Missouri),284.13,54.25,5474,-48.8,17.68,3273,12,1765,0.0
+low,"S1F floor, unanchored first year",234.84,57.41,5857,-45.2,-2.73,2827,3,0,0.329
+low,"S2 floor, unanchored first year",273.38,56.14,5234,-51.1,13.23,3065,11,1931,0.0
+low,"S1F floor, contracting only",240.53,57.31,8098,-24.3,-0.38,2969,0,0,0.329
+low,"S2 floor, allied delay 2 yr",249.67,57.6,6944,-35.1,3.41,2759,3,626,0.083
+base,S0F business as usual,267.43,66.97,12124,0,0,6440,,0,0.791
+base,S1F least cost,254.51,65.78,11228,-7.4,-4.83,5906,5,0,0.754
+base,S1F risk floor,272.76,65.6,8358,-31.1,1.99,3031,2,0,0.468
+base,S2 least cost,254.51,65.78,11228,-7.4,-4.83,5906,5,0,0.754
+base,S2 at S1F floor,272.72,65.6,8359,-31.1,1.98,3033,2,0,0.468
+base,S2 risk floor,307.55,63.42,7085,-41.6,15.0,2871,6,1915,0.0
+base,S2D least cost,254.51,65.78,11228,-7.4,-4.83,5906,8,0,0.754
+base,S2D risk floor (Missouri),312.47,61.94,6275,-48.2,16.84,2810,11,1800,0.0
+base,"S1F floor, unanchored first year",266.76,65.45,6982,-42.4,-0.25,3037,3,0,0.455
+base,"S2 floor, unanchored first year",300.08,63.97,5953,-50.9,12.21,2986,10,2529,0.0
+base,"S1F floor, contracting only",266.88,65.3,9720,-19.8,-0.2,3198,0,0,0.49
+base,"S2 floor, allied delay 2 yr",283.78,65.75,8275,-31.7,6.11,2854,3,626,0.273
+high,S0F business as usual,319.84,82.09,14861,0,0,6440,,0,0.791
+high,S1F least cost,308.69,81.12,14397,-3.1,-3.49,6421,4,0,0.815
+high,S1F risk floor,320.4,80.94,11404,-23.3,0.17,3582,1,0,0.618
+high,S2 least cost,308.69,81.12,14397,-3.1,-3.49,6421,4,0,0.815
+high,S2 at S1F floor,320.37,80.94,11406,-23.3,0.17,3584,1,0,0.618
+high,S2 risk floor,360.69,79.06,9687,-34.8,12.77,2736,4,2426,0.095
+high,S2D least cost,308.69,81.12,14397,-3.1,-3.49,6421,7,0,0.815
+high,S2D risk floor (Missouri),369.46,77.53,8543,-42.5,15.51,2618,9,2329,0.004
+high,"S1F floor, unanchored first year",331.78,80.86,9135,-38.5,3.73,3585,3,0,0.549
+high,"S2 floor, unanchored first year",355.37,79.65,7675,-48.4,11.11,3083,8,3152,0.0
+high,"S1F floor, contracting only",319.13,80.61,12825,-13.7,-0.22,3756,0,0,0.617
+high,"S2 floor, allied delay 2 yr",331.4,81.08,11321,-23.8,3.61,3359,2,626,0.478
