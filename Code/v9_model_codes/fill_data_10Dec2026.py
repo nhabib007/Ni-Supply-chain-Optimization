@@ -78,7 +78,7 @@ def main():
     assert not src.cell(rs, 2).value, "SRC-050 already used"
     for c, v in enumerate(["SRC-050", "US Strategic Metals (2021 to 2026). Madison mine complex, Fredericktown, Missouri: company statements as reported by Industrial Info Resources and Engineering News; AIPG field trip guide (October 2025).",
                            "https://www.industrialinfo.com/news/article/us-cobalt-boom-finds-its-epicenter-in-idaho--315041", "Mine plan: 5 Mlb/yr Co, 6 Mlb/yr Ni, 22 Mlb/yr Cu",
-                           "2026-12-10", "12", "company", "Claude", "Company plan figures; verify against a technical report when available."], 1):
+                           "2026-12-10", "12", "company", "NAH", "Company plan figures; verify against a technical report when available."], 1):
         src.cell(rs, c, v)
 
     f = wb["24_Verification_Flags"]
