@@ -1,0 +1,7 @@
+Point,f1_MUSD,f2_ktCO2e,f3_tNi,f4_riskt,f4_upstream,f4_delivery,mean_HHI_import,changes
+Observed (S0),184.2,29.67,0,5372.5,2677.1,2695.4,6223,
+"Least cost, with slack",169.26,27.92,381.4,5436.9,2880.3,2556.6,7488,5
+"Least cost, full coverage",177.72,29.42,0.0,5772.7,3069.9,2702.8,7650,5
+Risk at most 90% of S0,178.67,29.76,0.0,4027.5,1295.4,2732.1,8218,5
+Risk at most 70% of S0,180.4,29.52,0.0,3699.0,1150.2,2548.8,5763,5
+Zero slack risk floor,184.41,29.06,0.0,3341.3,1112.2,2229.1,3514,2
