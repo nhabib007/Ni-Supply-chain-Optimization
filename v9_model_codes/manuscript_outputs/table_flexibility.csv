@@ -1,6 +1,0 @@
-Regime,least_cost_f1_MUSD,least_cost_f4,least_cost_changes,f1_at_90pct,f1_at_80pct,f1_at_70pct,floor_f1_MUSD,floor_f4,floor_changes
-Free annual redesign,173.93,6210,8,175.17,175.17,177.01,182.41,3341,4
-Switching cost x1,177.72,5773,5,178.67,178.67,180.4,184.41,3341,2
-Switching cost x3,183.43,4724,0,183.43,183.63,183.89,186.41,3341,0
-Switching cost x10,183.43,4724,0,183.43,183.63,183.89,186.41,3341,0
-Fixed network,174.72,5773,5,175.67,175.67,178.58,183.41,3341,2
