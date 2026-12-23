@@ -1,5 +1,5 @@
 """
-Coded by Nasib Al Habib (NAH), 9 December 2026; updated 10 December 2026
+Coded by Nasib Al Habib (NAH), 9 December 2026; updated 22 December 2026
 build_prospective_v9.py: builds v9_model_inputs_prospective.xlsx, the input file for the
 prospective horizon 2025 to 2030 (Scenarios S0F, S1F and S2; manuscript Section 4.4).
 
@@ -83,6 +83,7 @@ def read():
         y = int(h.cell(r, 1).value)
         P["dem"][y] = {"low": float(h.cell(r, 7).value), "base": float(h.cell(r, 8).value), "high": float(h.cell(r, 9).value)}
     P["lme_nominal"] = {int(h.cell(r, 1).value): float(h.cell(r, 2).value) for r in range(22, 28)}
+    P["price"] = {int(h.cell(r, 1).value): float(h.cell(r, 6).value) for r in range(22, 28)}   # product, constant 2025 USD / t Ni (NAH, 22 Dec 2026)
     assert abs(float(h["B31"].value) - P["r"]) < 1e-12, "discount rate: 13 B31 and 19 table C differ"
 
     c7 = wb["07_Converter_Capacity"]
@@ -169,7 +170,7 @@ def main():
         return gam(P["iso_of"][country], method)
 
     def gam_agg(agg, method):
-        ws_ = [(r["Member"], float(r["Weight (OtherSup: kt Ni; ROW: kUSD)"])) for r in Gw if r["Aggregate"] == agg]
+        ws_ = [(r["Member"], float(r["Weight (OtherSup: kt Ni; ROW: kg)"])) for r in Gw if r["Aggregate"] == agg]
         miss = [m for m, _ in ws_ if m not in P["iso_of"]]
         assert not miss, f"08 table C has no 2025 WGI for {miss}"
         return sum(wt * gam_c(m, method) for m, wt in ws_) / sum(wt for _, wt in ws_)
@@ -206,6 +207,7 @@ def main():
         "Data: filled_Case_Study_Data_Collection_v9.xlsx (sheets named in each Source column) and the 2024 values of v9_model_inputs.xlsx.",
         "Demand: three paths in Years (Demand_low, Demand_base, Demand_high); Demand_tNi = base. Costs in constant 2025 USD (nominal LME forecasts deflated, 19 table C), discounted to 2025 at the real rate (column disc).",
         "S0F: deliveries = share_S0F (2024 import shares) x demand of the path; feed = 2024 supplier shares. Evaluated, not optimised.",
+        "Existing converters: cap_tNi = capture share x 2024 demonstrated capability; model_v9.load_inputs raises it to the business as usual delivery of the path where that is larger.",
         "S1F: admissible_S1F = existing nodes only. S2: AUSconv and NAconv admissible from t_on; CANsup supplies NAconv.",
         "Allied converter capacity (input side) = capture share x gross capacity (07 table B, from 12 table B) / yield.",
         "Allied recurring fixed cost = F_per_tcap x capture share x gross 2030 capacity (annualised capex + fixed O&M, 19 table C).",
@@ -228,10 +230,10 @@ def main():
 
     rows = []
     for t in T:
-        rows.append([t, P["lme"][t], y24["pay_NiOH"], y24["pay_MHP"], y24["pay_matte"], y24["pay_sulfate"],
+        rows.append([t, P["lme"][t], P["price"][t] / P["lme"][t], y24["pay_MHP"], y24["pay_matte"], y24["pay_sulfate"],
                      P["dem"][t]["base"], P["dem"][t]["low"], P["dem"][t]["base"], P["dem"][t]["high"], y24["beta"],
                      y24["freight_USD_per_tkm"], y24["ship_EF_kg_per_tkm"], y24["grade_NiOH"], y24["h_share_per_yr"],
-                     1.0 / (1.0 + P["r"]) ** (t - T[0]), "13 (demand, LME nominal deflated to 2025 USD at 19 C inflation_deflator, r); 2024 values held for the rest"])
+                     1.0 / (1.0 + P["r"]) ** (t - T[0]), "13 (demand; product price = recorded 2025 unit value, held; LME nominal deflated to 2025 USD at 19 C inflation_deflator, r); 2024 values held for the rest"])
     sheet("Years", ["Year", "LME_USD_per_tNi", "pay_NiOH", "pay_MHP", "pay_matte", "pay_sulfate", "Demand_tNi",
                     "Demand_low", "Demand_base", "Demand_high", "beta", "freight_USD_per_tkm", "ship_EF_kg_per_tkm",
                     "grade_NiOH", "h_share_per_yr", "disc", "Source"], rows)

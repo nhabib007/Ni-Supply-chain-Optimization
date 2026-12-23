@@ -1,5 +1,5 @@
 """
-Coded by Nasib Al Habib (NAH), 9 December 2026; updated 10 December 2026
+Coded by Nasib Al Habib (NAH), 9 December 2026; updated 22 December 2026
 sensitivity_v9.py: one at a time sensitivity of the retrospective results (manuscript Section 6.4)
 to the parameters that are still assumptions or conventions: freight rate, payabilities, inventory
 holding cost, recurring fixed costs, conversion emission factors, and (added 9 Dec 2026 afternoon)
@@ -22,12 +22,12 @@ OUT = os.path.join(HERE, "manuscript_outputs")
 BASE = {"switch_mult": 1.0}
 
 
-def variant(years=None, conv_scale=None, sup_scale=None, sup_node=None):
+def variant(years=None, conv_scale=None, sup_scale=None, sup_node=None, conv_year=None):
     """Copy of the inputs with Years columns changed (dict col -> function) or Converters/Suppliers columns scaled."""
     tmp = os.path.join(OUT, "_tmp_sens.xlsx")
     shutil.copy(INPUTS, tmp)
     wb = openpyxl.load_workbook(tmp)
-    for name, spec in (("Years", years), ("Converters", conv_scale), ("Suppliers", sup_scale)):
+    for name, spec in (("Years", years), ("Converters", conv_scale), ("Suppliers", sup_scale), ("Converters_byYear", conv_year)):
         if not spec:
             continue
         ws = wb[name]
@@ -51,6 +51,10 @@ def variant(years=None, conv_scale=None, sup_scale=None, sup_node=None):
     return d
 
 
+# all tonnages of HS 282540 rest on one nickel grade (Ni(OH)2, 0.633); NiO (0.786) is the upper bound (NAH, 22 Dec 2026)
+GRADE_HIGH = 0.786
+KG = GRADE_HIGH / 0.633
+
 CASES = [
     ("Base case", {}),
     ("Freight 0.01 USD/t-km", dict(years={"freight_USD_per_tkm": lambda v: 0.01})),
@@ -61,6 +65,10 @@ CASES = [
     ("Holding cost 30%/yr", dict(years={"h_share_per_yr": lambda v: 0.30})),
     ("Fixed costs x0", dict(conv_scale={"F_fixed_USD_yr": lambda v: 0.0}, sup_scale={"F_fixed_USD_yr": lambda v: 0.0})),
     ("Fixed costs x2", dict(conv_scale={"F_fixed_USD_yr": lambda v: 2 * v}, sup_scale={"F_fixed_USD_yr": lambda v: 2 * v})),
+    ("Product priced at LME", dict(years={"pay_NiOH": lambda v: 1.0})),
+    ("Product grade 0.786 (NiO)", dict(years={"Demand_tNi": lambda v: v * KG, "pay_NiOH": lambda v: v / KG, "grade_NiOH": lambda v: GRADE_HIGH},
+                                       conv_year={k: (lambda v: v * KG) for k in ("cap_tNi", "y_obs_tNi")},
+                                       sup_scale={"ramp_abs_tNi": lambda v: v * KG})),
     ("Conversion EF -25%", dict(conv_scale={"conv_EF_kg_per_tNi": lambda v: 0.75 * v})),
     ("Conversion EF +25%", dict(conv_scale={"conv_EF_kg_per_tNi": lambda v: 1.25 * v})),
     # ramping limits bind at the risk floor, so they are the one assumption that can move it (NAH, 9 Dec 2026)

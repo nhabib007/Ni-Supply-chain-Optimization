@@ -1,8 +1,8 @@
 Case,S1F floor f4,S1F vs S0F pct,S2 floor f4,S2 vs S0F pct,S1F floor f1_MUSD,S2 floor f1_MUSD
-Base,8358,-31.1,7085,-41.6,272.76,307.55
-Ramp limits x0.5 (all),8960,-26.1,8244,-32.0,276.36,306.86
-Ramp limits x1.5 (all),8044,-33.6,6602,-45.5,265.93,307.66
-Australian ramp x0.5,8468,-30.2,7215,-40.5,276.09,310.76
-Australian ramp x1.5,8254,-31.9,6959,-42.6,269.42,306.5
-Canadian start-up in 1 year,8358,-31.1,6783,-44.1,272.76,309.92
-Canadian start-up in 3 years,8358,-31.1,7368,-39.2,272.76,309.06
+Base,5197,-35.1,4288,-46.4,378.62,416.8
+Ramp limits x0.5 (all),5700,-28.8,4877,-39.1,379.25,419.0
+Ramp limits x1.5 (all),5054,-36.9,4053,-49.4,378.15,418.41
+Australian ramp x0.5,5325,-33.5,4430,-44.7,379.11,416.6
+Australian ramp x1.5,5087,-36.5,4156,-48.1,378.52,416.66
+Canadian start-up in 1 year,5197,-35.1,4244,-47.0,378.62,416.05
+Canadian start-up in 3 years,5197,-35.1,4397,-45.1,378.62,417.13

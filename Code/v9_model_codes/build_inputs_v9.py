@@ -1,5 +1,5 @@
 """
-Coded by Nasib Al Habib (NAH); updated 9 December 2026
+Coded by Nasib Al Habib (NAH); updated 22 December 2026
 build_inputs_v9.py: builds v9_model_inputs.xlsx, the single input file for the
 v9 multi period model (manuscript v9, Sections 3 and 4.4), retrospective horizon
 2022 to 2024 (Scenarios S0 and S1).
@@ -102,7 +102,7 @@ def read_data_workbook():
     for r in range(7, 27):
         p, node = d.cell(r, 1).value, d.cell(r, 2).value
         if p:
-            P["dem"].append((p, node, [d.cell(r, c).value or 0.0 for c in (3, 4, 5)]))
+            P["dem"].append((p, node, [float(d.cell(r, c).value or 0.0) for c in (9, 10, 11)]))   # net weight, kg (NAH, 22 Dec 2026)
     f = wb["05_Flows_and_Distances"]
     P["dist_x"], P["dist_y"] = {}, {}
     for r in range(7, 30):
@@ -117,7 +117,7 @@ def read_data_workbook():
     P["demo"] = {}
     for r in range(7, 15):
         ex, node = cap.cell(r, 1).value, cap.cell(r, 2).value
-        P["demo"][(ex, node)] = [cap.cell(r, c).value or 0.0 for c in (3, 4, 5)]
+        P["demo"][(ex, node)] = [float(cap.cell(r, c).value or 0.0) for c in (12, 13, 14)]    # net weight, kg
 
     # ---- 08 WGI estimate and score by ISO3 and year; names used in trade data
     w = wb["08_Risk_Inputs"]
@@ -208,7 +208,7 @@ def main():
         tot = 0.0
         for p, node, vals in dem:
             v = vals[t_i]
-            tni = v * 1000.0 / (lme[y] * pay[y]["NiOH"])
+            tni = v / 1000.0 * P["grade_NiOH"][y]          # t Ni = net weight x Ni grade (value / LME until 19 Dec 2026)
             yobs[(node, y)] = yobs.get((node, y), 0.0) + tni
             tot += tni
             if node == "ROW" and v > 0:
@@ -266,10 +266,11 @@ def main():
     demo_t = {}
     for (ex, node), vals in demo.items():
         for t_i, y in enumerate(YEARS):
-            tni = vals[t_i] * 1000.0 / (lme[y] * pay[y]["NiOH"])
+            tni = vals[t_i] / 1000.0 * P["grade_NiOH"][y]
             demo_t[(node, y)] = demo_t.get((node, y), 0.0) + tni
     # demonstrated capability is OUTPUT (t Ni in product); eq. (8) caps INPUT, so divide by yield
-    cap = {(i, y): P["capture_share"][i] * demo_t[(i, y)] / P["eta"][i] for i in CONVERTERS for y in YEARS}
+    # a cap is never set below the delivery recorded in that year (binds for the Philippines in 2022; NAH, 22 Dec 2026)
+    cap = {(i, y): max(P["capture_share"][i] * demo_t[(i, y)], yobs[(i, y)]) / P["eta"][i] for i in CONVERTERS for y in YEARS}
     for i in CONVERTERS:
         for y in YEARS:
             assert cap[(i, y)] * P["eta"][i] >= yobs[(i, y)] - 1e-6, f"observed {i} {y} exceeds capacity"
@@ -339,8 +340,9 @@ def main():
         "  China matte 2022 cells held 2023 values; Japan 2023 cells were copies of 2021. The trade file itself is unchanged.",
         "  Japan 2024 Korea/Finland sulphate contained Ni was shifted; all contained Ni is recomputed from trade values.",
         "Risk score gamma = 1 - WGI 2026 Political Stability score / 100 (governance only; refining shares not available).",
-        "  OtherSup gamma: weighted by member feed flows; ROW gamma: weighted by member US import values (same year).",
-        "Converter capacity (input side, eq. 8) = capture share x demonstrated HS 282540 export capability (all destinations) of the year / yield.",
+        "  OtherSup gamma: weighted by member feed flows; ROW gamma: weighted by member US import weights (same year).",
+        "Converter capacity (input side, eq. 8) = capture share x demonstrated HS 282540 export capability (all destinations) of the year / yield, and never below the recorded delivery.",
+        "Contained Ni of HS 282540 trade = UN Comtrade net weight x 0.633 (22 Dec 2026; it was value / LME before).",
         "Supplier capacity = observed total feed flow into China + Japan of the year (non-binding in practice).",
         "Values are stored at full precision (rounding broke the exact feasibility of the observed flows).",
     ]
@@ -361,7 +363,7 @@ def main():
     for y in YEARS:
         rows.append([y, lme[y], pay[y]["NiOH"], pay[y]["MHP"], pay[y]["matte"], pay[y]["sulfate"], D[y], P["beta"][y],
                      P["freight"][y], P["ship_ef"][y], P["grade_NiOH"][y], P["h_share"],
-                     "MIXED", "LME: data wb 01 G-01 (USGS MCS). D: US imports HS 282540 (data wb 04) / LME. Payabilities, grade, beta: data wb 01. "
+                     "MIXED", "LME: data wb 01 G-01 (USGS MCS). D: US imports HS 282540, net weight x grade (data wb 04). pay_NiOH: recorded import value per t Ni / LME (01 G-02). Payabilities, grade, beta: data wb 01. "
                      f"Freight: {P['freight_src']}. Ship EF: data wb 01 G-08 ({P['ship_src']}). h: data wb 14 / 19 table D."])
     sheet("Years", ["Year", "LME_USD_per_tNi", "pay_NiOH", "pay_MHP", "pay_matte", "pay_sulfate", "Demand_tNi", "beta",
                     "freight_USD_per_tkm", "ship_EF_kg_per_tkm", "grade_NiOH", "h_share_per_yr", "Status", "Source"], rows)
@@ -380,7 +382,7 @@ def main():
     for i in CONVERTERS:
         for y in YEARS:
             rows.append([i, y, cap[(i, y)], 1.0, gam_conv[(i, y, "score")], gam_conv[(i, y, "estimate")], yobs[(i, y)], demo_t[(i, y)],
-                         "DERIVED", f"cap (input side) = {P['capture_share'][i]} x demonstrated capability / eta (data wb 07, SRC-010; capture share: data wb 19 table B). gamma: WGI 2026 (SRC-040). y_obs: data wb 04."])
+                         "DERIVED", f"cap (input side) = {P['capture_share'][i]} x demonstrated capability (net weight x grade), not below y_obs, / eta (data wb 07, SRC-056; capture share: data wb 19 table B). gamma: WGI 2026 (SRC-040). y_obs: data wb 04."])
     sheet("Converters_byYear", ["Node", "Year", "cap_tNi", "kappa", "gamma", "gamma_est", "y_obs_tNi", "demonstrated_tNi", "Status", "Source"], rows)
 
     rows = [[j, P["F"][j], P["init_active"][j], ramp_rate[j], ramp_abs[j], "PLACEHOLDER",
@@ -416,8 +418,8 @@ def main():
         for c, w in sorted(oth_members[y].items()):
             rows.append(["OtherSup", y, c, round(w / 1000, 4), round(g(c, y), 5) if (iso_of.get(c), y) in wgi else ""])
         for c, w in sorted(row_vals[y].items()):
-            rows.append(["ROW", y, c, round(w, 1), round(g(c, y), 5) if (iso_of.get(c), y) in wgi else ""])
-    sheet("Gamma_weights", ["Aggregate", "Year", "Member", "Weight (OtherSup: kt Ni; ROW: kUSD)", "member_gamma"], rows, [12, 8, 22, 34, 14])
+            rows.append(["ROW", y, c, round(w, 3), round(g(c, y), 5) if (iso_of.get(c), y) in wgi else ""])
+    sheet("Gamma_weights", ["Aggregate", "Year", "Member", "Weight (OtherSup: kt Ni; ROW: kg)", "member_gamma"], rows, [12, 8, 22, 34, 14])
 
     wb.properties.creator = AUTHOR; wb.properties.lastModifiedBy = AUTHOR
     wb.save(OUT)

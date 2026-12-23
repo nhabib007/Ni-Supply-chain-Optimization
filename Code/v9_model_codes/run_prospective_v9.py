@@ -1,5 +1,5 @@
 """
-Coded by Nasib Al Habib (NAH), 9 December 2026; updated 10 December 2026
+Coded by Nasib Al Habib (NAH), 9 December 2026; updated 22 December 2026
 run_prospective_v9.py: runs the prospective horizon 2025 to 2030 (manuscript Sections 4.4 and 6.5)
 and writes every number, table and figure the manuscript cites for it.
 
@@ -74,6 +74,8 @@ def load(path="base"):
     rows = list(wb["Converters_byYear"].iter_rows(values_only=True))
     h = rows[0]
     d["gross"] = {(r[h.index("Node")], int(r[h.index("Year")])): float(r[h.index("gross_cap_tNi")]) for r in rows[1:] if r[0]}
+    ys = list(wb["Years"].iter_rows(values_only=True))
+    d["settings_h"] = float(ys[1][ys[0].index("h_share_per_yr")])
     d["capture"] = {r[h.index("Node")]: float(r[h.index("capture_share")]) for r in rows[1:] if r[0]}
     return d
 
@@ -158,7 +160,7 @@ def min_unmet(d, regime, scn, china_cap, zero_stock_before=None):
     m.setObjective(F["f1"])
     M._solve(m)
     return dict(f3=f3, f1=pulp.value(F["f1"]), f4=pulp.value(F["f4"]),
-                s={str(t): V["s"][t].value() or 0.0 for t in dd["years"]})
+                s={str(t): V["s"][t].value() or 0.0 for t in dd["years"]}, v={str(t): V["v"][t].value() or 0.0 for t in dd["years"]})
 
 
 def main():
@@ -211,7 +213,8 @@ def main():
     # least cost curves on a common grid of risk caps (full coverage)
     s0 = sc["base"]["S0F"]
     lo = sc["base"]["S2_floor"]["f4"]
-    caps = [lo * 1.0001] + [lo + k * (s0["f4"] * 1.05 - lo) / 30 for k in range(1, 31)]
+    hi = 1.02 * max(s0["f4"], sc["base"]["S1F_least_cost"]["f4"])
+    caps = sorted([lo * 1.0001, sc["base"]["S1F_floor"]["f4"] * 1.0001] + [lo + k * (hi - lo) / 60 for k in range(1, 61)])
     curves = {}
     for scn in ("S1F", "S2"):
         cv = []
@@ -283,6 +286,53 @@ def main():
     f = floor_point(di, BASE, "S2D")
     rv["S2D_floor_NAfeed_gamma_Indonesia"] = dict(f4=f["f4"], f1=f["f1"], red=f["f4"] / s0i["f4"] - 1)
     print("NA feed at Indonesian risk: S2 floor %.1f%%, S2D floor %.1f%%" % (100 * rv["S2_floor_NAfeed_gamma_Indonesia"]["red"], 100 * rv["S2D_floor_NAfeed_gamma_Indonesia"]["red"]))
+    # NAH, 22 Dec 2026: each allied plant on its own (risk floor on every path; complete loss of Chinese supply)
+    for key, off in (("S2_without_AUSconv", "AUSconv"), ("S2_without_NAconv", "NAconv")):
+        rv[key] = {}
+        for p in PATHS:
+            e = load(p)
+            for t in T:
+                e["cap"][(off, t)] = 0.0
+            f, s_ = floor_point(e, BASE, "S2"), s0f(e)
+            rv[key][p] = dict(f1=f["f1"], f4=f["f4"], red=f["f4"] / s_["f4"] - 1, prem=f["f1"] / s_["f1"] - 1, allied_t=f["allied_t"],
+                              loss_unmet=min_unmet(e, DIS, "S2", {t: 0.0 for t in T})["f3"] / sum(e["D"].values()))
+            print(key, p, "cut %.1f%%, cost %+.1f%%, unmet under full loss %.1f%%" % (100 * rv[key][p]["red"], 100 * rv[key][p]["prem"], 100 * rv[key][p]["loss_unmet"]))
+    # NAH, 22 Dec 2026: product priced at the LME value of its nickel instead of the recorded unit value; and product grade of
+    # NiO (0.786) instead of Ni(OH)2 (0.633): demand, existing capacity and ramps scale with it, new plants do not
+    def at_lme(p="base"):
+        e = load(p)
+        for t in T:
+            fin0, fin1 = e["h"][t] / e["settings_h"], e["LME"][t]
+            e["h"][t] = e["settings_h"] * fin1
+            for i in e["conv"]:
+                e["mg"][(i, t)] += (fin1 - fin0) * float(e["conv"][i]["premium_x_LME"])
+        return e
+
+    def at_grade(g, p="base"):
+        e = load(p); k = g / 0.633
+        for t in T:
+            fin0 = e["h"][t] / e["settings_h"]; fin1 = fin0 / k
+            e["h"][t] = e["settings_h"] * fin1
+            e["D"][t] *= k
+            for i in e["conv"]:
+                e["mg"][(i, t)] += (fin1 - fin0) * float(e["conv"][i]["premium_x_LME"])
+                e["fry"][(i, t)] /= k; e["emy"][(i, t)] /= k
+                if not int(e["conv"][i].get("prospective") or 0):
+                    e["cap"][(i, t)] *= k
+                if e["yobs"].get((i, t)):
+                    e["yobs"][(i, t)] *= k
+        for j in e["ramp"]:
+            if j not in ("CANsup", "MOsup") and e["ramp"][j] is not None:
+                e["ramp"][j] *= k; e["x_pre"][j] *= k
+        return e
+    for key, e in (("product_at_LME", at_lme()), ("grade_0.786", at_grade(0.786))):
+        s_ = s0f(e); rv[key] = dict(S0F_f1=s_["f1"], S0F_f4=s_["f4"])
+        for scn in ("S1F", "S2", "S2D"):
+            f = floor_point(e, BASE, scn)
+            rv[key][scn] = dict(f1=f["f1"], f4=f["f4"], red=f["f4"] / s_["f4"] - 1, prem=f["f1"] / s_["f1"] - 1)
+        cc = {t: 0.0 for t in T}
+        rv[key]["loss_unmet"] = {scn: min_unmet(e, DIS, scn, cc)["f3"] / sum(e["D"].values()) for scn in ("S1F", "S2", "S2D")}
+        print(key, {s: (round(100 * rv[key][s]["red"], 1), round(100 * rv[key][s]["prem"], 1)) for s in ("S1F", "S2", "S2D")}, rv[key]["loss_unmet"])
     dom = {}
     for c in (0.1, 0.25, 0.5, 1.0):
         dc = set_dom_capture(load("base"), c)
@@ -383,7 +433,7 @@ def figs(d, sc, fr, curves, inv, dis, flex):
     ax.scatter([s0["f4"]], [s0["f1"] / 1e6], marker="*", s=180, color=COL["S0F"], zorder=4, label="S0F: business as usual")
     for scn, txt in (("S1F", "S1F floor"), ("S2", "S2 floor")):
         q = sc["base"][f"{scn}_floor"]
-        ax.annotate(txt, (q["f4"], q["f1"] / 1e6), xytext=(q["f4"] + 600, q["f1"] / 1e6 + 6), fontsize=7.5, color=INK2,
+        ax.annotate(txt, (q["f4"], q["f1"] / 1e6), xytext=(q["f4"] + 0.05 * s0["f4"], q["f1"] / 1e6 + 6), fontsize=7.5, color=INK2,
                     arrowprops=dict(arrowstyle="-", color=INK2, lw=0.6))
     ax.set_xlabel("Risk exposure, 2025 to 2030 (risk tonnes)"); ax.set_ylabel("Total cost, present value 2025 (M USD)")
     ax.grid(True, color=GRID, linewidth=0.6); ax.set_axisbelow(True); ax.legend(fontsize=7, frameon=False, loc="upper right")
@@ -440,7 +490,7 @@ def figs(d, sc, fr, curves, inv, dis, flex):
             ax.bar([k + (n - 1) * wdt for k in range(len(cuts))], vals, width=wdt, color=col, label=lab)
         ax.set_xticks(range(len(cuts))); ax.set_xticklabels([f"{c}%" for c in cuts]); ax.set_title(title, fontsize=8.5)
         ax.set_xlabel("Cut in US bound Chinese supply"); ax.yaxis.grid(True, color=GRID, linewidth=0.6); ax.set_axisbelow(True)
-    axs[0].set_ylabel("Unmet demand (% of demand in affected years)")
+    axs[0].set_ylabel("Unmet demand (% of affected demand)")
     axs[0].legend(fontsize=7, frameon=False)
     fig.tight_layout(); fig.savefig(os.path.join(OUT, "fig10_disruption.png"), dpi=600, facecolor="white"); fig.savefig(os.path.join(OUT, "fig10_disruption.svg"), facecolor="white"); plt.close(fig)
 

@@ -1,5 +1,5 @@
 """
-Coded by Nasib Al Habib (NAH); updated 9 December 2026; vector .svg copies of figures added 10 December 2026
+Coded by Nasib Al Habib (NAH); updated 22 December 2026; vector .svg copies of figures added 10 December 2026
 analysis_v9_manuscript.py: produces every number, table and figure that Manuscript v9
 cites for the retrospective case study (Sections 5 and 6), so the text can always be
 regenerated from the model.
@@ -164,7 +164,7 @@ def main():
     lc_any = solve_detail(d, BASE, full=False)
     lc = solve_detail(d, BASE)
     fl0 = M.risk_floor(d, BASE)[0]
-    floor = solve_detail(d, BASE, f4_max=fl0["f4"] * 1.0001 + 1e-6)
+    floor = solve_detail(d, BASE, f4_max=fl0["f4"] * 1.00001)
     N["S1_least_cost_with_slack"] = lc_any
     N["S1_least_cost_full"] = lc
     N["S1_risk_floor"] = floor
@@ -189,10 +189,10 @@ def main():
     flex, curves = {}, {}
     # common grid of absolute exposure caps, so that every regime is evaluated at the same caps
     fl_base = floor["f4"]
-    caps = [fl_base * 1.0001 + 1e-6] + [c for c in range(3400, 6301, 100)]
+    caps = [fl_base * 1.0001] + [fl_base + k * (1.17 * S0["f4"] - fl_base) / 30 for k in range(1, 31)]
     for name, reg in regimes:
         f0 = M.risk_floor(d, reg)[0]
-        fd = solve_detail(d, reg, f4_max=f0["f4"] * 1.0001 + 1e-6)
+        fd = solve_detail(d, reg, f4_max=f0["f4"] * 1.00001)
         l = solve_detail(d, reg)
         row = {"least_cost_full": dict(f1=l["f1"], f4=l["f4"], changes=l["changes"]),
                "floor": dict(f1=fd["f1"], f4=fd["f4"], changes=fd["changes"],
@@ -288,16 +288,16 @@ def figs(d, S0, pts, floor, lc, curves, sens, hh):
                 if v > 0.5:
                     ax.bar(x, v, bottom=b, width=0.78, color=COL[i], edgecolor="white", linewidth=1.0,
                            label=LABEL[i] if (k == 0 and m == 0) else None)
-                    if v > 150:
+                    if v > 0.058 * max(d["D"].values()):
                         ax.text(x, b + v / 2, f"{v:,.0f}", ha="center", va="center", fontsize=7, color="white" if i in ("China", "Japan") else INK)
                     b += v
             if src == "S1" and floor["v"][str(t)] > 0.5:
-                ax.text(x, b + 25, f"incl. {floor['v'][str(t)]:,.0f} t\nto inventory", ha="center", va="bottom", fontsize=6.5, color=INK2)
+                ax.text(x, b + 0.01 * max(d["D"].values()), f"incl. {floor['v'][str(t)]:,.0f} t\nto inventory", ha="center", va="bottom", fontsize=6.5, color=INK2)
     ax.set_xticks(xs); ax.set_xticklabels(lab, fontsize=7.5)
     ax.set_ylabel("Deliveries to the USA (t Ni)")
     ax.yaxis.grid(True, color=GRID, linewidth=0.6); ax.set_axisbelow(True)
     ax.legend(ncol=4, fontsize=7.5, frameon=False, loc="upper center", bbox_to_anchor=(0.5, 1.13))
-    ax.set_ylim(0, 3300)
+    ax.set_ylim(0, 1.27 * max(d["D"].values()))
     fig.tight_layout(); fig.savefig(os.path.join(OUT, "fig2_annual_portfolios.png"), dpi=600, facecolor="white"); fig.savefig(os.path.join(OUT, "fig2_annual_portfolios.svg"), facecolor="white"); plt.close(fig)
 
     # Fig 3 S1 frontier in the cost risk plane
@@ -310,7 +310,7 @@ def figs(d, S0, pts, floor, lc, curves, sens, hh):
             env.append(p); best = p["f1"]
     ax.plot([p["f4"] for p in fc], [p["f1"] / 1e6 for p in fc], "o", color=COL["S1"], ms=4, zorder=3, label="Full coverage Pareto points")
     ax.scatter([S0["f4"]], [S0["f1"] / 1e6], marker="*", s=180, color=COL["S0"], zorder=4, label="Scenario 0 (observed)")
-    ax.annotate("risk floor", (floor["f4"], floor["f1"] / 1e6), xytext=(floor["f4"] + 120, floor["f1"] / 1e6 - 2.6), fontsize=7.5, color=INK2,
+    ax.annotate("risk floor", (floor["f4"], floor["f1"] / 1e6), xytext=(floor["f4"] + 0.022 * S0["f4"], floor["f1"] / 1e6 - 2.6), fontsize=7.5, color=INK2,
                 arrowprops=dict(arrowstyle="-", color=INK2, lw=0.6))
     ax.set_xlabel("Geopolitical risk exposure f4, 2022 to 2024 (risk tonnes)")
     ax.set_ylabel("Total cost f1, 2022 to 2024 (M USD)")
@@ -342,9 +342,9 @@ def figs(d, S0, pts, floor, lc, curves, sens, hh):
     ys = [js[str(x) if str(x) in js else f"{x}"]["f4"] for x in xs]
     ax.plot([x * 100 for x in xs], ys, "-o", color=COL["Japan"], lw=1.8, ms=4)
     ax.axhline(S0["f4"], color=COL["S0"], lw=0.9, ls=":")
-    ax.text(26, S0["f4"] + 60, "Scenario 0", fontsize=7.5, color=INK2)
+    ax.text(26, S0["f4"] * 1.011, "Scenario 0", fontsize=7.5, color=INK2)
     for x, y in zip(xs, ys):
-        ax.text(x * 100, y + 180, f"{y:,.0f}", ha="center", fontsize=7, color=INK2)
+        ax.text(x * 100, y + 0.034 * S0["f4"], f"{y:,.0f}", ha="center", fontsize=7, color=INK2)
     ax.set_xticks([25, 50, 75, 100]); ax.set_xlim(18, 107)
     ax.set_xlabel("Japan capture share of\ndemonstrated export capability (%)")
     ax.set_ylabel("Full coverage risk floor\n(risk tonnes, 2022 to 2024)")
@@ -389,7 +389,7 @@ def network(d, S0):
         if n in conv: return CX, conv[n][2]
         return DX, dem[n][2]
     fig, ax = plt.subplots(figsize=(7.2, 4.6))
-    ax.set_xlim(0, 1.06); ax.set_ylim(-0.12, 1.02); ax.axis("off")
+    ax.set_xlim(0, 1.06); ax.set_ylim(-0.17, 1.02); ax.axis("off")
     for x, t in ((SX + BW / 2, "Suppliers  J"), (CX + BW / 2, "Converters  I"), (DX + BW / 2, "Demand  K")):
         ax.text(x, 0.99, t, ha="center", fontsize=9.5, fontweight="bold", color=INK)
     arcs = [((j, i), q, "x") for (j, i), q in xa.items()] + [((i, "USA"), q, "y") for i, q in yb.items()]
@@ -418,9 +418,9 @@ def network(d, S0):
     for k, (a, b, yy) in conv.items():
         node(CX, yy, a, b, "#c46a1f", pro=(k == "NEW"))
     node(DX, 0.45, "USA", dem["USA"][1], "#3e7c4f")
-    ax.plot([0.02, 0.06], [-0.10, -0.10], color="#2a78d6", lw=2.5); ax.text(0.065, -0.10, "feedstock attributed to US bound output (t Ni/yr)", fontsize=6.8, va="center")
-    ax.plot([0.52, 0.56], [-0.10, -0.10], color="#eb6834", lw=2.5); ax.text(0.565, -0.10, "Ni(OH)2 deliveries (t Ni/yr)", fontsize=6.8, va="center")
-    ax.plot([0.80, 0.84], [-0.10, -0.10], color="#9a9994", lw=1.2, ls=(0, (4, 3))); ax.text(0.845, -0.10, "Scenario 2", fontsize=6.8, va="center")
+    ax.plot([0.02, 0.06], [-0.155, -0.155], color="#2a78d6", lw=2.5); ax.text(0.065, -0.155, "feedstock attributed to US bound output (t Ni/yr)", fontsize=6.8, va="center")
+    ax.plot([0.52, 0.56], [-0.155, -0.155], color="#eb6834", lw=2.5); ax.text(0.565, -0.155, "Ni(OH)2 deliveries (t Ni/yr)", fontsize=6.8, va="center")
+    ax.plot([0.80, 0.84], [-0.155, -0.155], color="#9a9994", lw=1.2, ls=(0, (4, 3))); ax.text(0.845, -0.155, "Scenario 2", fontsize=6.8, va="center")
     fig.tight_layout(); fig.savefig(os.path.join(OUT, "fig1_network_v9.png"), dpi=600, facecolor="white"); fig.savefig(os.path.join(OUT, "fig1_network_v9.svg"), facecolor="white"); plt.close(fig)
 
 

@@ -71,7 +71,7 @@ The scripts find their inputs by relative path, so keep this layout:
         ├── regression_v8_check.py              reproduces the v8 pilot results
         ├── greet_extract_v9.py                 GREET 2025 emission factors -> workbook (run only if GREET changes)
         ├── build_fig_method.js                 Figure 1 flowchart (editable PowerPoint)
-        ├── fill_data_*.py                      one off workbook updates, kept as a record; do not rerun
+        ├── fill_data_22Dec2026.py              tonnage correction of the workbook, kept as a record; do not rerun
         ├── v9_model_inputs*.xlsx               generated model inputs
         ├── manuscript_outputs/                 generated numbers (JSON), tables (CSV), figures (PNG and SVG)
         └── README.md                           development notes and change log
@@ -151,8 +151,8 @@ All model inputs live in **one workbook**, `filled_Case_Study_Data_Collection_v9
 
 | What | Where in the workbook |
 |---|---|
-| LME prices, payabilities, freight, ship emission factor, coverage floor | sheet 01 |
-| Demand (HS 282540 imports in t Ni), distances, capacities | sheets 04, 05, 07 |
+| LME prices, product price, payabilities, nickel content, freight, ship emission factor, coverage floor | sheet 01 |
+| Demand (HS 282540 imports, value and net weight), distances, capacities | sheets 04, 05, 07 |
 | WGI Political Stability scores (risk), 2022 to 2025 | sheet 08 |
 | Conversion emission factors (GREET 2025, by grid) | sheet 09 |
 | Fixed costs | sheet 11 |
@@ -173,29 +173,32 @@ All model inputs live in **one workbook**, `filled_Case_Study_Data_Collection_v9
 The GREET workbook is not included. `greet_extract_v9.py` is needed only to refresh the emission factors.
 
 **Conventions:**
-- **Units:** flows in tonnes of contained nickel (t Ni).
+- **Units:** flows in tonnes of contained nickel (t Ni). HS 282540 trade is converted as net weight x 0.633.
 - **Money:** the prospective horizon is in constant 2025 USD. Nominal forecasts are deflated at 2% per year and discounted at 7% real.
 - **Risk:** each flow's risk score is γ = 1 − WGI Political Stability score / 100. Domestic supply is scored 0, meaning no cross border exposure.
 - **Exposure:** risk exposure = Σ γ × flow, in "risk tonnes", counted on both feedstock and delivery arcs.
 
 ---
 
-## Main results (Manuscript v10.2, base demand path)
+## Main results (Manuscript v13, base demand path)
 
 | | Exposure reduction | Cost vs. reference |
 |---|---|---|
-| Reallocation, 2022 to 2024 (vs. observed) | 24 to 38% | within about 1% |
-| Reallocation, delivery country only (feed mix fixed) | 16% | |
-| S1F, 2025 to 2030 (vs. business as usual) | 31% | +2% |
-| S2, allied capacity on schedule | 42% | +15% |
-| S2, allied capacity delayed two years | 32% | |
-| S2D, allied plus Missouri | 48% | +17% |
+| Reallocation, 2022 to 2024 (vs. observed) | 37 to 43% | within about 1% |
+| Reallocation, delivery country only (feed mix fixed) | 28% | |
+| S1F, 2025 to 2030 (vs. business as usual) | 35% | -1% |
+| S2, allied capacity on schedule | 46% | +9% |
+| S2 with the North American refinery only | 46% | +3% |
+| S2, allied capacity delayed two years | 36% | +2% |
+| S2D, allied plus Missouri | 54% | +11% |
 
 Under a complete loss of Chinese supply over 2025 to 2030, unmet demand is:
-- 79% under business as usual
-- 41% with reallocation
-- 21% with allied capacity
-- 18% with allied capacity and Missouri production
+- 67% under business as usual
+- 28% with reallocation
+- 10% with allied capacity
+- 8% with allied capacity and Missouri production
+
+**Data correction, 22 December 2026.** Demand and export capability are now computed from the net weights in UN Comtrade (net weight x 0.633 t Ni per t) instead of trade value divided by the LME price, which overstated tonnage. All inputs, tables and figures were regenerated; results published here before that date are superseded.
 
 Costs depend on assumed fixed and transition costs (see sheet 24). Relative results and binding constraints are robust across the sensitivity cases.
 

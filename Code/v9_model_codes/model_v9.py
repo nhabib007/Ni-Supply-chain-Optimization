@@ -1,5 +1,5 @@
 """
-Coded by Nasib Al Habib (NAH); first build 12 November 2026, updated 10 December 2026
+Coded by Nasib Al Habib (NAH); first build 12 November 2026, updated 22 December 2026
 model_v9.py: multi period, multi objective MILP of the US battery grade Ni(OH)2
 supply network, as formulated in Manuscript v9 (Section 3, eqs. 1 to 24) with the
 AUGMECON solution method (Section 4, eqs. 25 and 26).
@@ -78,6 +78,11 @@ def load_inputs(path, demand_path=None):
     # observed (S0) or business as usual (S0F: fixed 2024 shares x demand of the chosen path) deliveries
     d["yobs"] = {k: (float(v["share_S0F"]) * d["D"][k[1]] if v.get("share_S0F") not in (None, "") else float(v["y_obs_tNi"]))
                  for k, v in conv_t.items()}
+    # an existing node can always deliver its business as usual volume (S0F stays inside S1F, S2 and S2D on every demand
+    # path); this raises only the Philippine cap on the high path, 2029 and 2030 (NAH, 22 Dec 2026)
+    for (i, t), v in conv_t.items():
+        if v.get("share_S0F") not in (None, "") and float(v["share_S0F"]) > 0:
+            d["cap"][(i, t)] = max(d["cap"][(i, t)], d["yobs"][(i, t)] / float(conv[i]["eta"]))
     d["Q"] = {k: float(v["Q_tNi"]) for k, v in sup_t.items()}
     d["delta"] = {k: float(v["delta"]) for k, v in sup_t.items()}
     d["gam_s"] = {k: float(v[gcol]) for k, v in sup_t.items()}

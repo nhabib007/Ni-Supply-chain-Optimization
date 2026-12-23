@@ -38,7 +38,7 @@ All results land in `manuscript_outputs/`. The two build scripts are needed only
 | `run_prospective_v9.py` | (9 Dec 2026) S0F, S1F and S2 under low / base / high demand; AUGMECON frontiers; investment curve (allied capture share sweep); value of flexibility in S2; China disruption cases. Writes `prospective_numbers.json`, `table_prospective_*.csv`, `fig7` to `fig10`. |
 | `validate_prospective_v9.py` | (9 Dec 2026) S0F feasible in S1F and S2 with identical objectives; S2 nests S1F; solution checks; problem sizes. |
 | `sensitivity_v9.py` | (9 Dec 2026) One at a time sensitivity of the retrospective results (freight, payabilities, holding cost, fixed costs, conversion EF). |
-| `fill_data_9Dec2026.py` | (9 Dec 2026, one off, already run) Filled the remaining cells of the data workbook and created sheet 24_Verification_Flags. Do not run again. |
+| `fill_data_22Dec2026.py` | (22 Dec 2026, one off, already run) Tonnage correction of the data workbook. Kept as a record; do not run again. |
 
 ## How to run (from this folder, or with IDLE's Run button)
 
@@ -70,12 +70,6 @@ Needs: Python 3, `openpyxl`, `pulp<4` (3.3.2), `highspy` (HiGHS solver; falls ba
 Sourced or derived: LME prices, demand and import shares, feedstock flows and feed mix, distances, demonstrated capability, WGI risk scores, ship emission factor and China / Japan conversion emission factors (GREET 2025, from 16 Nov 2026).
 
 **Still placeholders, so absolute results are illustrative:** conversion emission factors of the pass through nodes (Philippines direct, rest of world), fixed costs and switching costs (no public source; the flexibility sweep shows their influence), freight rate, payabilities (CONFIRM), capture share 0.5 for non Chinese converters, inventory holding cost 20%/yr. Risk score uses governance only (refining shares not available).
-
-## First results (12 Nov 2026, illustrative)
-
-* S0 over 2022 to 2024: 184.2 M USD, 83.6 kt CO2e, 5,372 risk tonnes; import HHI 5,675 / 6,554 / 6,440.
-* S1 zero slack risk floor (switching cost = 1 x fixed cost): 3,341 risk tonnes (38% below S0) for 184.4 M USD (0.1% above S0), with Japan at its capacity in every year.
-* Value of flexibility at the risk floor: 182.4 M USD (free annual redesign), 183.4 M (fixed network), 184.4 M (switching x1), 186.4 M (switching x3). These gaps come from the placeholder fixed and switching costs.
 
 ## Settings added 16 Nov 2026
 
@@ -123,7 +117,6 @@ Rule: a filled data cell is used; while it is empty (NEED) the table's placehold
 * **Constant 2025 dollars on the prospective horizon:** the nominal World Bank LME forecasts are deflated at 2 percent per year (sheet 19 table C `inflation_deflator`), so prices and the 7 percent real discount rate share a real basis.
 * **Canadian start-up ramp:** the new Canadian supply relationship reaches its full volume over two years (19 table C `allied_startup_years`; ramp = NAconv final feed / 2).
 * **Ramp sensitivity:** `sensitivity_v9.py` adds all ramps x0.5 / x1.5 and the Australian ramp x0.5 / x1.5 (Table 9); `run_prospective_v9.py` adds the same for S1F and S2 plus a Canadian start-up of 1 or 3 years (`table_prospective_ramp.csv`).
-* `fill_data_9Dec2026_b.py` (one off, already run) added the two settings and three rows to 24_Verification_Flags.
 
 ## Update, 10 December 2026 (internal review of Manuscript v10)
 
@@ -132,7 +125,7 @@ Coded by NAH. Changes made after Doc_files/Manuscript_v10_Review.pdf:
 * `model_v9.py`: the first period ramp is now measured from the observed pre horizon supplier volume (`pre_tNi` in the
   Suppliers sheet; 2024 attributed volumes on the prospective horizon). Regime options `anchor=False` (upper bound,
   as in v10) and `fixed_feed=True` (contracting only: feed mix of China and Japan fixed at observed shares).
-* `fill_data_10Dec2026.py` (one off, already run): QPM TECH and Westwin phase 2 removed from the base case; Missouri
+* Data workbook: QPM TECH and Westwin phase 2 removed from the base case; Missouri
   domestic scenario added as table C of sheet 12 (US Strategic Metals, Madison mine; SRC-050); flags in sheet 24.
 * `build_prospective_v9.py`: writes `pre_tNi`, the domestic nodes `USconv` and `MOsup`, and `admissible_S2D`.
 * `run_prospective_v9.py`: new Scenario 2D (S2 plus Missouri), unanchored and contracting only floors, two year allied
@@ -149,3 +142,25 @@ Run everything as before: `python run_all_v9.py` (about 2.5 minutes).
 - `run_prospective_v9.py`: new review case in which the North American refinery's feed is scored at Indonesia's risk (its contracted feed is MHP from a trader whose origin is not disclosed). Result: Scenario 2 risk floor 35.6 percent below S0F (base 41.6), Scenario 2D 43.1 percent (base 48.2). All other numbers are unchanged.
 - `build_supplementary_v9.py` (new, step 9 of `run_all_v9.py`): writes `manuscript_outputs/Supplementary_Data_S1.xlsx` with the model inputs exactly as read, Table 5 provenance, the assumptions with the ranges tested, and the source list.
 - Data workbook: sheet 24 now has a resolution for every flagged value; source log entries SRC-051 to SRC-055 added.
+
+## Update, 22 December 2026 (tonnage correction, Manuscript v13)
+
+Coded by NAH. The contained nickel of HS 282540 was computed as value / (LME x payability 1.0). UN Comtrade reports net
+weights for the heading, and the value based tonnage was more than the recorded weight can hold in all three years.
+
+* Data workbook (`fill_data_22Dec2026.py`, one off, already run): net weights by partner (04) and by exporter (07),
+  SRC-056; contained Ni = net weight x 0.633. Demand is 2,080.2 / 1,987.1 / 1,016.5 t Ni (was 2,679.4 / 2,716.7 / 2,231.5).
+  Sheet 17 table C holds the physical check, sheet 24 the new flags. Sheet names in formulas are now quoted and formula
+  results are stored.
+* Product price: recorded import value per t of contained Ni (01 G-02 = price relative to LME: 1.288 / 1.367 / 2.195), so
+  spending still equals the recorded import value. From 2025 the recorded 2025 unit value is held (13, column F).
+* Demand paths start from recorded 2025 imports (1,671 t Ni) and reach 1.0, 1.5 and 2.0 times that level in 2030.
+* Caps of existing converters are never set below the recorded delivery (binds for the Philippines in 2022) or, on the
+  prospective horizon, below the business as usual delivery (Philippines, high path, 2029 and 2030; `model_v9.load_inputs`).
+* The risk score of the rest of world node is weighted by import weight instead of import value.
+* `sensitivity_v9.py`: product priced at LME, product grade 0.786 (NiO). `run_prospective_v9.py`: the same two cases, and
+  each allied plant on its own (`review_cases`). Figure axes now follow the data.
+* All checks pass. Upstream feed flows (companion MFA) are unchanged.
+
+Percentages quoted in the dated notes above belong to earlier versions; current results are in the README of the repository.
+The one off workbook scripts of 9 and 10 December 2026 were removed: they write superseded value based demand.
