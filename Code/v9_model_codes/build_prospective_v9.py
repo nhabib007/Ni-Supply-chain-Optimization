@@ -33,6 +33,8 @@ CSRT = os.path.abspath(os.path.join(HERE, "..", ".."))
 DATA_WB = os.path.join(CSRT, "filled_Case_Study_Data_Collection_v9.xlsx")
 RETRO = os.path.join(HERE, "v9_model_inputs.xlsx")
 OUT = os.path.join(HERE, "v9_model_inputs_prospective.xlsx")
+RETRO_EXP = os.path.join(HERE, "v9_model_inputs_exporter_weights.xlsx")               # sensitivity case (NAH, 22 Dec 2026)
+OUT_EXP = os.path.join(HERE, "v9_model_inputs_prospective_exporter_weights.xlsx")
 AUTHOR = "Nasib Al Habib"
 NEW_CONV = ["AUSconv", "NAconv"]
 NEW_ARCS = [("AUSsup", "AUSconv"), ("CANsup", "NAconv")]
@@ -131,24 +133,24 @@ def read():
     return P
 
 
-def pre_horizon_volumes():
+def pre_horizon_volumes(retro=RETRO):
     """2024 supplier volumes attributed to US bound deliveries (S0 evaluation of the retrospective inputs); they anchor
     the first period ramp of the prospective horizon (internal review, 10 Dec 2026)."""
     import model_v9 as M
-    s = M.evaluate_s0(M.load_inputs(RETRO))
+    s = M.evaluate_s0(M.load_inputs(retro))
     pre = {}
     for (j, i), q in s["years"][2024]["x"].items():
         pre[j] = pre.get(j, 0.0) + q
     return pre
 
 
-def main():
+def main(retro=RETRO, out=OUT):
     P = read()
-    PRE = pre_horizon_volumes()
+    PRE = pre_horizon_volumes(retro)
     T = P["years"]
     # constant 2025 USD: deflate nominal prices so that prices and the real discount rate share a real basis (NAH, 9 Dec 2026)
     P["lme"] = {t: v / (1.0 + P["infl"]) ** (t - T[0]) for t, v in P["lme_nominal"].items()}
-    R = openpyxl.load_workbook(RETRO, data_only=True)
+    R = openpyxl.load_workbook(retro, data_only=True)
     Sret = {r["Key"]: (r["Value"], r["Note"]) for r in _records(R["Settings"])}
     Yret = {int(r["Year"]): r for r in _records(R["Years"])}
     Cret = {r["Node"]: r for r in _records(R["Converters"])}
@@ -315,8 +317,8 @@ def main():
     sheet("S0_SupplierShares", ["Converter", "Supplier", "Year", "share", "Source"], rows)
 
     wb.properties.creator = AUTHOR; wb.properties.lastModifiedBy = AUTHOR
-    wb.save(OUT)
-    print("saved", OUT)
+    wb.save(out)
+    print("saved", out)
     for t in T:
         print(f"  {t}: D low/base/high {P['dem'][t]['low']:,.0f} / {P['dem'][t]['base']:,.0f} / {P['dem'][t]['high']:,.0f}; "
               f"LME {P['lme'][t]:,.0f} (2025 USD; nominal {P['lme_nominal'][t]:,.0f}); AUSconv gross {P['cap_gross'][('AUSconv', t)]:,.0f}; NAconv gross {P['cap_gross'][('NAconv', t)]:,.0f}")
@@ -325,4 +327,5 @@ def main():
 
 
 if __name__ == "__main__":
+    main(RETRO_EXP, OUT_EXP)
     main()

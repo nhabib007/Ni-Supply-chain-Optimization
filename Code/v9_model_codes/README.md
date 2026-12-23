@@ -160,6 +160,8 @@ weights for the heading, and the value based tonnage was more than the recorded 
 * The risk score of the rest of world node is weighted by import weight instead of import value.
 * `sensitivity_v9.py`: product priced at LME, product grade 0.786 (NiO). `run_prospective_v9.py`: the same two cases, and
   each allied plant on its own (`review_cases`). Figure axes now follow the data.
+* Exporter weights case: sheet 04 rows 60 on (SRC-059); `build_inputs_v9.py` and `build_prospective_v9.py` also write
+  `*_exporter_weights.xlsx`; results in `table_sensitivity_v9.csv` (last three rows) and `review_cases/exporter_weights`.
 * All checks pass. Upstream feed flows (companion MFA) are unchanged.
 
 Percentages quoted in the dated notes above belong to earlier versions; current results are in the README of the repository.

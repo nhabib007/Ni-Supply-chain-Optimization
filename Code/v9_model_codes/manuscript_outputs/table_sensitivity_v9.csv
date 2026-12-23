@@ -18,3 +18,6 @@ Australian ramp x0.5,182.76,19.73,1977,-42.8,0.55,-3.4,-3.6
 Australian ramp x1.5,182.76,19.73,1940,-43.8,0.63,-3.6,-3.6
 Contracting only (feed mix fixed),182.76,19.73,2483,-28.1,0.5,-3.8,-2.4
 First year ramp from observed 2022,182.76,19.73,2176,-37.0,0.98,-3.7,-2.2
+Exporter reported weights,181.92,13.97,1007,-57.6,-1.5,-6.4,-3.6
+"Exporter reported weights, contracting only",181.92,13.97,1325,-44.2,-0.67,-5.0,-2.4
+"Exporter reported weights, first year ramp",181.92,13.97,1301,-45.2,0.66,-6.3,-1.7

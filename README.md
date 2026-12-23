@@ -72,7 +72,7 @@ The scripts find their inputs by relative path, so keep this layout:
         ├── greet_extract_v9.py                 GREET 2025 emission factors -> workbook (run only if GREET changes)
         ├── build_fig_method.js                 Figure 1 flowchart (editable PowerPoint)
         ├── fill_data_22Dec2026.py              tonnage correction of the workbook, kept as a record; do not rerun
-        ├── v9_model_inputs*.xlsx               generated model inputs
+        ├── v9_model_inputs*.xlsx               generated model inputs (base case and exporter weights case)
         ├── manuscript_outputs/                 generated numbers (JSON), tables (CSV), figures (PNG and SVG)
         └── README.md                           development notes and change log
 ```
@@ -199,6 +199,10 @@ Under a complete loss of Chinese supply over 2025 to 2030, unmet demand is:
 - 8% with allied capacity and Missouri production
 
 **Data correction, 22 December 2026.** Demand and export capability are now computed from the net weights in UN Comtrade (net weight x 0.633 t Ni per t) instead of trade value divided by the LME price, which overstated tonnage. All inputs, tables and figures were regenerated; results published here before that date are superseded.
+
+**Weights reported by the exporters.** US and exporter records do not always agree on weight: China reports 1,373 t of product in 2022 and 1,157 t in 2023, against 2,197 t and 2,549 t in US records, although the values match within 1.2% in both years. In 2024 China reports more (1,345 t against 1,073 t), and the 2025 weights agree within 0.2% (workbook sheet 04, rows 60 to 80). The base case keeps the US records. With the exporters' weights the reductions become 45 to 58% (2022 to 2024), 30% (S1F), 44% (S2) and 52% (S2D). In that case the 2025 business as usual flows lie outside the ramping limits, so they serve as a reference point only.
+
+The number and order of Pareto points, and which of several tied solutions is returned, can differ slightly between machines; the main results do not.
 
 Costs depend on assumed fixed and transition costs (see sheet 24). Relative results and binding constraints are robust across the sensitivity cases.
 

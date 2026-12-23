@@ -67,10 +67,10 @@ def set_dom_capture(d, c):
     return d
 
 
-def load(path="base"):
-    d = M.load_inputs(INPUTS, demand_path=path)
+def load(path="base", inputs=INPUTS):
+    d = M.load_inputs(inputs, demand_path=path)
     import openpyxl
-    wb = openpyxl.load_workbook(INPUTS, data_only=True)
+    wb = openpyxl.load_workbook(inputs, data_only=True)
     rows = list(wb["Converters_byYear"].iter_rows(values_only=True))
     h = rows[0]
     d["gross"] = {(r[h.index("Node")], int(r[h.index("Year")])): float(r[h.index("gross_cap_tNi")]) for r in rows[1:] if r[0]}
@@ -297,6 +297,16 @@ def main():
             rv[key][p] = dict(f1=f["f1"], f4=f["f4"], red=f["f4"] / s_["f4"] - 1, prem=f["f1"] / s_["f1"] - 1, allied_t=f["allied_t"],
                               loss_unmet=min_unmet(e, DIS, "S2", {t: 0.0 for t in T})["f3"] / sum(e["D"].values()))
             print(key, p, "cut %.1f%%, cost %+.1f%%, unmet under full loss %.1f%%" % (100 * rv[key][p]["red"], 100 * rv[key][p]["prem"], 100 * rv[key][p]["loss_unmet"]))
+    # NAH, 22 Dec 2026: shares, ramps and 2024 volumes from the weights that the exporters report (2025 demand unchanged)
+    rv["exporter_weights"] = {}
+    for p in PATHS:
+        e = load(p, INPUTS.replace(".xlsx", "_exporter_weights.xlsx")); s_ = s0f(e); r = {"S0F_f4": s_["f4"], "S0F_f1": s_["f1"]}
+        for scn in ("S1F", "S2", "S2D"):
+            f, l = floor_point(e, BASE, scn), solve_detail_scn(e, BASE, scn)
+            r[scn] = dict(red=f["f4"] / s_["f4"] - 1, prem=f["f1"] / s_["f1"] - 1, lc_risk=l["f4"] / s_["f4"] - 1, lc_cost=l["f1"] / s_["f1"] - 1, lc_china=l["china_share"],
+                          loss_unmet=min_unmet(e, DIS, scn, {t: 0.0 for t in T})["f3"] / sum(e["D"].values()))
+        rv["exporter_weights"][p] = r
+        print("exporter weights", p, {s: tuple(round(100 * r[s][k], 1) for k in ("red", "prem", "loss_unmet", "lc_risk")) for s in ("S1F", "S2", "S2D")})
     # NAH, 22 Dec 2026: product priced at the LME value of its nickel instead of the recorded unit value; and product grade of
     # NiO (0.786) instead of Ni(OH)2 (0.633): demand, existing capacity and ramps scale with it, new plants do not
     def at_lme(p="base"):

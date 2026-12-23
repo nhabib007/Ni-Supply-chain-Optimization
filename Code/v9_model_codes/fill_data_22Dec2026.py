@@ -12,6 +12,7 @@ What changes
   07  net weights of exports (kg), demonstrated capability from weight; 2025 to 2030 rows follow the 2024 value
   01  G-02 is now the observed price of the product relative to LME, not an assumed payability of 1.0
   13  demand paths start from the recorded 2025 imports; product price column added
+  04  rows 60 on: weights that the exporters report for the same trade, and monthly US imports from China in 2023
   17, 20, 22, 24  validation check, grade range, sources, verification flags
 Also: sheet names in formulas are quoted (names that start with a digit need it) and formula results are stored.
 """
@@ -227,6 +228,55 @@ def update(wb):
             c.value = "Formula: " + c.value[1:].strip()
 
 
+# net weight, kg, and value, USD, UN Comtrade, HS 282540, exports to the USA by reporter, 2022 to 2024 (China also 2025) (SRC-059)
+XUS = {"China": ((1372501, 1157413, 1344657, 1789123), (51629029, 46900722, 35664820, 43214274)),
+       "Japan": ((255690, 136154, 77940), (5803937.4, 3215293.0, 1344387.7)),
+       "Philippines": ((168258, 144846.5, 127324.17), (3756310, 3304440, 2285790))}
+# US imports from China by month of 2023: net weight (kg), value (USD) (SRC-056)
+MON = [(371892, 3000649), (291625, 5130555), (306022, 7039320), (213279, 9134986), (102571, 4939657), (144474, 4860600),
+       (198122, 2702680), (240840, 2100100), (436602, 3516820), (141738, 1141900), (68000, 2172280), (34000, 1028680)]
+
+
+def update_exporter(wb):
+    """Second part: cross check of the US weights against the exporters' own records."""
+    ws = wb["04_Demand_Retro"]
+    put(ws, "A60", "Cross check: net weight of the same trade as reported by the exporter (kg). Read by build_inputs_v9.py for the sensitivity case 'Exporter reported weights'", "A29")
+    for c, h in zip("ABCDEFGHIJKLM", ("Exporter", "Model node", "2022 (kg)", "2023 (kg)", "2024 (kg)", "2025 (kg)", "Source ID", "Notes", "US weight / exporter weight 2022", "2023", "2024",
+                                      "2025", "Exporter value 2022; 2023; 2024 (k USD)")):
+        put(ws, f"{c}62", h, "A30")
+    for r, (n, ur) in enumerate((("China", 7), ("Japan", 9), ("Philippines", 8)), 63):
+        kg, usd = XUS[n]
+        put(ws, f"A{r}", n, "A7"); put(ws, f"B{r}", n, "A7"); put(ws, f"G{r}", "SRC-059", "G7")
+        for c, v in zip("CDEF", kg):
+            put(ws, f"{c}{r}", v, "C7", "#,##0")
+        for c, uc, xc in zip("IJK", "IJK", "CDE"):
+            put(ws, f"{c}{r}", f"={uc}{ur}/{xc}{r}", "D31", "0.00")
+        put(ws, f"M{r}", "; ".join(f"{v / 1000:,.1f}" for v in usd[:3]), "A7")
+    put(ws, "L63", "=D53/F63", "D31", "0.00")
+    put(ws, "H63", "Values agree within 1.2 percent in 2022 and 2023, weights do not; 2025 weights agree within 0.2 percent.", "H10")
+    put(ws, "A67", "US imports from China by month, 2023", "A29")
+    for c, h in zip("ABCDEH", ("Month", "Net weight (kg)", "Value (USD)", "Unit value (USD / kg)", "Below LME value of its Ni", "Notes")):
+        put(ws, f"{c}68", h, "A30")
+    for k, (kg, usd) in enumerate(MON, 1):
+        r = 68 + k
+        put(ws, f"A{r}", k, "A7"); put(ws, f"B{r}", kg, "C7", "#,##0"); put(ws, f"C{r}", usd, "C7", "#,##0")
+        put(ws, f"D{r}", f"=C{r}/B{r}", "D31", "0.00"); put(ws, f"E{r}", f'=IF(D{r}<{G}!$D$7*{G}!$D$12/1000,"yes","")', "A7")
+    put(ws, "H69", "Test in column E: unit value below the 2023 LME price x 0.633 (13.6 USD/kg). January and August to October hold 47 percent of the year's weight at 8.1 to 8.7 USD/kg: overstated weight or material with less nickel.", "H10")
+    ws = wb["22_Source_Log"]
+    for r in range(7, ws.max_row + 1):
+        if ws.cell(r, 1).value == "SRC-059" and not ws.cell(r, 2).value:
+            for c, v in enumerate(("United Nations (2026). UN Comtrade Database: annual exports of HS 282540 to the USA, value and net weight, reporters China (2022 to 2025), Japan and Philippines (2022 to 2024).",
+                                   "https://comtradeplus.un.org/", "Public preview API, one period per query; all weights reported, none estimated", "2026-12-22", "04", "official", "NAH",
+                                   "Mirror of the US import records in SRC-056."), 2):
+                ws.cell(r, c).value = v; style(ws.cell(r, c), ws.cell(53, c))
+    ws = wb["24_Verification_Flags"]
+    r0 = ws.max_row
+    for c, v in enumerate(("04_Demand_Retro", "US against exporter weights, 2022 to 2024", "China: 1.60, 2.20 and 0.80 times", "VERIFY",
+                           "US customs and the exporters report the same value but different weights in 2022 and 2023; 2025 agrees.", "Shipment level or ten digit US Census data.", "Open",
+                           "Base case keeps the US records; exporter weights are a sensitivity case (Sections 5.1, 6.4, 6.5, 7.5)."), 1):
+        ws.cell(r0 + 1, c).value = v; style(ws.cell(r0 + 1, c), ws.cell(r0, c))
+
+
 def quote_names(wb):
     names = [n for n in wb.sheetnames if n[0].isdigit()]
     pat = re.compile(r"(?<!['\w])(" + "|".join(map(re.escape, names)) + r")!")
@@ -266,8 +316,12 @@ def store_results(path):
 
 if __name__ == "__main__":
     wb = openpyxl.load_workbook(WB)
-    assert wb["04_Demand_Retro"]["I6"].value is None, "this update has already been applied"
-    update(wb)
+    first, second = wb["04_Demand_Retro"]["I6"].value is None, wb["04_Demand_Retro"]["A60"].value is None
+    assert first or second, "this update has already been applied"
+    if first:
+        update(wb)
+    if second:
+        update_exporter(wb)
     quote_names(wb)
     wb.properties.creator = wb.properties.lastModifiedBy = "Nasib Al Habib"
     wb.save(WB)

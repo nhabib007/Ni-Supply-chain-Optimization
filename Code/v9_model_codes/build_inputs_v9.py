@@ -25,6 +25,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CSRT = os.path.abspath(os.path.join(HERE, "..", ".."))       # Case_study_relevant_things
 DATA_WB = os.path.join(CSRT, "filled_Case_Study_Data_Collection_v9.xlsx")
 OUT = os.path.join(HERE, "v9_model_inputs.xlsx")
+OUT_EXP = os.path.join(HERE, "v9_model_inputs_exporter_weights.xlsx")      # sensitivity case
 AUTHOR = "Nasib Al Habib"
 
 YEARS = [2022, 2023, 2024]
@@ -103,6 +104,9 @@ def read_data_workbook():
         p, node = d.cell(r, 1).value, d.cell(r, 2).value
         if p:
             P["dem"].append((p, node, [float(d.cell(r, c).value or 0.0) for c in (9, 10, 11)]))   # net weight, kg (NAH, 22 Dec 2026)
+    P["imp_value"] = {y: sum(float(d.cell(r, c).value or 0.0) for r in range(7, 27)) for y, c in zip(YEARS, (3, 4, 5))}   # k USD
+    # exporter reported net weights to the USA (04, rows 63 to 65): sensitivity case, main(weights="exporter")
+    P["exp_kg"] = {d.cell(r, 1).value: [float(d.cell(r, c).value) for c in (3, 4, 5)] for r in range(63, 66) if d.cell(r, 1).value}
     f = wb["05_Flows_and_Distances"]
     P["dist_x"], P["dist_y"] = {}, {}
     for r in range(7, 30):
@@ -196,8 +200,15 @@ def read_trade(P):
     return out
 
 
-def main():
+def main(weights="importer", out=OUT):
+    """weights: "importer" = US recorded import weights (base case); "exporter" = the weights that China, Japan and the
+    Philippines report for their exports to the USA, other partners as in the base case (sensitivity; NAH, 22 Dec 2026)."""
     P = read_data_workbook()
+    if weights == "exporter":
+        P["dem"] = [(p, node, P["exp_kg"].get(p, kg)) for p, node, kg in P["dem"]]
+        for k, y in enumerate(YEARS):         # same recorded import value over the new tonnage
+            t = sum(kg[k] for _, _, kg in P["dem"]) / 1000.0 * P["grade_NiOH"][y]
+            P["pay"][y]["NiOH"] = P["imp_value"][y] * 1000.0 / t / P["lme"][y]
     trade = read_trade(P)
     lme, pay, dem, dist_x, dist_y, demo = P["lme"], P["pay"], P["dem"], P["dist_x"], P["dist_y"], P["demo"]
     conv_ef, greet, wgi, iso_of = P["conv_ef"], P["greet"], P["wgi"], P["iso_of"]
@@ -422,8 +433,8 @@ def main():
     sheet("Gamma_weights", ["Aggregate", "Year", "Member", "Weight (OtherSup: kt Ni; ROW: kg)", "member_gamma"], rows, [12, 8, 22, 34, 14])
 
     wb.properties.creator = AUTHOR; wb.properties.lastModifiedBy = AUTHOR
-    wb.save(OUT)
-    print("saved", OUT)
+    wb.save(out)
+    print("saved", out)
     for y in YEARS:
         print(f"  {y}: D = {D[y]:,.1f} t Ni | " + " ".join(f"{i} y_obs {yobs[(i, y)]:,.0f}/cap {cap[(i, y)]:,.0f}" for i in CONVERTERS))
     print("  feed totals (kt Ni):", {f"{i} {y}": round(sum(mix.get((i, f, y), 0) for f in ('MHP', 'matte', 'sulfate')) / 1000, 3)
@@ -431,4 +442,5 @@ def main():
 
 
 if __name__ == "__main__":
+    main("exporter", OUT_EXP)
     main()

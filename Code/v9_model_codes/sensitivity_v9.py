@@ -20,6 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 INPUTS = os.path.join(HERE, "v9_model_inputs.xlsx")
 OUT = os.path.join(HERE, "manuscript_outputs")
 BASE = {"switch_mult": 1.0}
+EXPORTER = os.path.join(HERE, "v9_model_inputs_exporter_weights.xlsx")
 
 
 def variant(years=None, conv_scale=None, sup_scale=None, sup_node=None, conv_year=None):
@@ -80,6 +81,10 @@ CASES = [
     ("Contracting only (feed mix fixed)", dict(regime={"switch_mult": 1.0, "fixed_feed": True})),
     # 2021 supplier volumes are not reconstructed, so the first year ramp is measured from the observed 2022 volumes (conservative bound)
     ("First year ramp from observed 2022", dict(anchor_first=True)),
+    # China, Japan and the Philippines report other weights than US customs for the same trade (NAH, 22 Dec 2026)
+    ("Exporter reported weights", dict(inputs=EXPORTER)),
+    ("Exporter reported weights, contracting only", dict(inputs=EXPORTER, regime={"switch_mult": 1.0, "fixed_feed": True})),
+    ("Exporter reported weights, first year ramp", dict(inputs=EXPORTER, anchor_first=True)),
 ]
 
 
@@ -87,7 +92,8 @@ def main():
     res = {}
     for name, spec in CASES:
         spec = dict(spec); reg = spec.pop("regime", BASE); anch = spec.pop("anchor_first", False)
-        d = variant(**spec)
+        src = spec.pop("inputs", None)
+        d = M.load_inputs(src) if src else variant(**spec)
         s0 = M.evaluate_s0(d)
         if anch:
             d["x_pre"] = {}

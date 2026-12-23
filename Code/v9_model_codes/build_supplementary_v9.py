@@ -71,6 +71,7 @@ ASSUMPTIONS = [
     ("Inventory holding cost", "20 percent of product value per year", "Convention within the 20 to 30 percent range used in practice", "10 to 30 percent", "5.2, 6.4"),
     ("Payabilities of feedstock", "MHP 0.77; matte 0.825; sulfate 1.03", "Companion MFA convention; payabilities cancel in the cost of a delivered tonne", "-0.05 and +0.05", "5.2, 6.4"),
     ("Nickel content of HS 282540", "0.633 t Ni per t of recorded net weight (Ni(OH)2)", "The heading covers nickel oxides and hydroxides; the grade of each shipment is not reported", "0.786 (NiO)", "5.1, 6.4, 6.5"),
+    ("Weights of recorded imports, 2022 to 2024", "US customs records", "Exporters report other weights for the same trade (China 2022: 1,373 against 2,197 t; 2023: 1,157 against 2,549 t); 2025 agrees within 0.2 percent", "Exporter reported weights", "5.1, 6.4, 6.5, 7.5"),
     ("Product price", "Recorded unit value of US imports by year; 2025 value held to 2030 in constant USD; one price for all origins", "The unit value stayed between 18.6 and 23.4 USD per kg from 2022 to 2025 while the LME price fell 42 percent", "LME value of contained nickel", "5.2, 5.3, 6.4, 6.5"),
     ("Capture share of existing converters", "1.0 (China); 0.5 (others), never below the recorded or business as usual delivery", "Share of demonstrated export capability available to US buyers", "Varied", "5.2, 6.4"),
     ("Ramping limits", "Observed 2022 to 2024 change rates", "Derived from corrected trade flows", "x0.5 to x1.5", "5.2, 6.4, 6.5"),
