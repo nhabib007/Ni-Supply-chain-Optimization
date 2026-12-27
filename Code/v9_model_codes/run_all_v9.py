@@ -1,7 +1,7 @@
 """
-Coded by Nasib Al Habib (NAH), 9 December 2026; updated 22 December 2026
+Coded by Nasib Al Habib (NAH), 9 December 2026; updated 27 December 2026
 run_all_v9.py: runs the complete v9 pipeline in the right order and regenerates every
-input file, check, number, table and figure used in Manuscript_Draft_v13.
+input file, check, number, table and figure used in Manuscript_Draft_v14.
 
 Steps (each is a separate script in this folder):
   1. build_inputs_v9.py          retrospective inputs  -> v9_model_inputs.xlsx
@@ -12,7 +12,9 @@ Steps (each is a separate script in this folder):
   6. analysis_v9_manuscript.py   Sections 5 to 6.4: Tables 6 to 8, Figures 1 to 6
   7. sensitivity_v9.py           Section 6.4: Table 9
   8. run_prospective_v9.py       Sections 6.5 and 6.6: Tables 10 and 11, Figures 7 to 10
-  9. build_supplementary_v9.py   Supplementary_Data_S1.xlsx (model inputs, sources, assumptions)
+  9. cost_ramp_tests_v9.py       Section 6.5: plant cost test; Section 6.4: first year ramp test (27.3 percent)
+ 10. risk_score_test_v9.py       Section 7.5: risk score test
+ 11. build_supplementary_v9.py   Supplementary_Data_S1.xlsx (model inputs, sources, assumptions)
 All outputs go to manuscript_outputs/. The run stops at the first step that fails.
 
 How to run: open this file in IDLE and press Run Module (F5), or from a terminal in this folder:
@@ -34,6 +36,8 @@ STEPS = [
     ("analysis_v9_manuscript.py", [], False, False),
     ("sensitivity_v9.py", [], False, False),
     ("run_prospective_v9.py", [], False, False),
+    ("cost_ramp_tests_v9.py", [], False, False),
+    ("risk_score_test_v9.py", [], False, False),
     ("build_supplementary_v9.py", [], False, False),
 ]
 

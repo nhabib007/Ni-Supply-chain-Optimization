@@ -2,7 +2,7 @@
 
 Multi period, multi objective MILP of the US battery grade Ni(OH)2 supply network, as formulated in **Manuscript_Draft_v9** (Section 3, eqs. 1 to 24; AUGMECON eqs. 25 and 26; scenario protocol Section 4.4).
 
-Coded by Nasib Al Habib (NAH). First build: 12 November 2026. Updated 9 December 2026: **both horizons** are now in this folder, the retrospective horizon 2022 to 2024 (Scenarios S0 and S1) and the prospective horizon 2025 to 2030 (Scenarios S0F, S1F and S2, investment curve, China disruption cases). Manuscript_Draft_v10 (Doc_files) is built from these outputs.
+Coded by Nasib Al Habib (NAH). First build: 12 November 2026. Updated 9 December 2026: **both horizons** are now in this folder, the retrospective horizon 2022 to 2024 (Scenarios S0 and S1) and the prospective horizon 2025 to 2030 (Scenarios S0F, S1F and S2, investment curve, China disruption cases). The current manuscript, v14, is built from these outputs.
 
 ## Quick start: run everything (9 Dec 2026)
 
@@ -18,6 +18,9 @@ python validate_prospective_v9.py  # prospective checks, must end with ALL CHECK
 python analysis_v9_manuscript.py   # Sections 5 and 6.1 to 6.4: tables, figures 1 to 6, manuscript_numbers.json
 python sensitivity_v9.py           # Section 6.4 Table 9: table_sensitivity_v9.csv
 python run_prospective_v9.py       # Sections 6.5 and 6.6: Tables 10 and 11, figures 7 to 10, prospective_numbers.json
+python cost_ramp_tests_v9.py       # Section 6.5 plant cost test, Section 6.4 first year ramp test
+python risk_score_test_v9.py       # Section 7.5 risk score test
+python build_supplementary_v9.py   # Supplementary_Data_S1.xlsx
 ```
 
 All results land in `manuscript_outputs/`. The two build scripts are needed only after the data workbook changes.
@@ -163,6 +166,14 @@ weights for the heading, and the value based tonnage was more than the recorded 
 * Exporter weights case: sheet 04 rows 60 on (SRC-059); `build_inputs_v9.py` and `build_prospective_v9.py` also write
   `*_exporter_weights.xlsx`; results in `table_sensitivity_v9.csv` (last three rows) and `review_cases/exporter_weights`.
 * All checks pass. Upstream feed flows (companion MFA) are unchanged.
+
+## Update, 27 December 2026 (Manuscript v14)
+
+* `cost_ramp_tests_v9.py` (new, step 9 of `run_all_v9.py`): allied plant cost multiplied by 0.5, 1, 1.5 and 2, and the
+  retrospective risk floors with the first year ramp limited from the observed 2022 volumes.
+* `risk_score_test_v9.py` (new, step 10): the risk score test of Section 7.5.
+* `build_supplementary_v9.py` (now step 11): ranges tested added for the plant cost, the risk score and the first year change.
+* The model, its inputs and all earlier results are unchanged.
 
 Percentages quoted in the dated notes above belong to earlier versions; current results are in the README of the repository.
 The one off workbook scripts of 9 and 10 December 2026 were removed: they write superseded value based demand.
