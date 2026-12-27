@@ -1,0 +1,13 @@
+Case,Plant cost multiplier,"Exposure cut vs S0F, %","Cost premium vs S0F, %"
+"S2, both allied plants",0.5,46.4,4.3
+"S2, both allied plants",1.0,46.4,9.3
+"S2, both allied plants",1.5,46.4,14.3
+"S2, both allied plants",2.0,46.4,19.3
+"S2D, allied plants and Missouri",0.5,54.0,4.8
+"S2D, allied plants and Missouri",1.0,54.0,10.8
+"S2D, allied plants and Missouri",1.5,54.0,16.7
+"S2D, allied plants and Missouri",2.0,54.0,22.7
+"S2, Natchez refinery only",0.5,45.8,1.1
+"S2, Natchez refinery only",1.0,45.8,3.0
+"S2, Natchez refinery only",1.5,45.8,4.8
+"S2, Natchez refinery only",2.0,45.8,6.6
