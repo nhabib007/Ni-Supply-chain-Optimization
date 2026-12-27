@@ -1,4 +1,3 @@
-[README.md](https://github.com/user-attachments/files/36601884/README.md)
 # Ni(OH)2 supply network optimization
 
 A multi period, multi objective mixed integer linear program (MILP) for designing the United States supply network for battery grade nickel hydroxide. It asks three questions:
@@ -67,6 +66,8 @@ The scripts find their inputs by relative path, so keep this layout:
         ├── analysis_v9_manuscript.py           Sections 5 to 6.4: numbers, tables, figures
         ├── sensitivity_v9.py                   Section 6.4: one at a time sensitivity (Table 9)
         ├── run_prospective_v9.py               Sections 6.5 and 6.6: prospective scenarios and disruption
+        ├── cost_ramp_tests_v9.py              Section 6.5: plant cost test; Section 6.4: first year ramp test
+        ├── risk_score_test_v9.py              Section 7.5: risk score test
         ├── build_supplementary_v9.py           Supplementary_Data_S1.xlsx (inputs, sources, assumptions)
         ├── regression_v8_check.py              reproduces the v8 pilot results
         ├── greet_extract_v9.py                 GREET 2025 emission factors -> workbook (run only if GREET changes)
@@ -111,7 +112,7 @@ python run_all_v9.py --no-build    # reuse the committed input files; use when t
 
 You can also open `run_all_v9.py` in IDLE and press **Run Module (F5)**.
 
-The script runs nine steps in order and stops at the first failure. The two validation steps must print `ALL CHECKS PASSED`. A successful run ends with `ALL STEPS COMPLETED`. Every output goes to `manuscript_outputs/`.
+The script runs eleven steps in order and stops at the first failure. The two validation steps must print `ALL CHECKS PASSED`. A successful run ends with `ALL STEPS COMPLETED`. Every output goes to `manuscript_outputs/`.
 
 | Step | Script | Produces |
 |---|---|---|
@@ -123,7 +124,9 @@ The script runs nine steps in order and stops at the first failure. The two vali
 | 6 | `analysis_v9_manuscript.py` | `manuscript_numbers.json`, Tables 6 to 8, Figures 2 to 6 and 11 |
 | 7 | `sensitivity_v9.py` | `table_sensitivity_v9.csv` (Table 9) |
 | 8 | `run_prospective_v9.py` | `prospective_numbers.json`, Tables 10 and 11, Figures 7 to 10 |
-| 9 | `build_supplementary_v9.py` | `Supplementary_Data_S1.xlsx` (model inputs as read, Table 5 provenance, assumptions with ranges tested, sources) |
+| 9 | `cost_ramp_tests_v9.py` | `table_plant_cost_test.csv` (Section 6.5: plant cost x0.5 to x2) and `table_first_year_ramp_test.csv` (Section 6.4: first year ramp from observed 2022 volumes) |
+| 10 | `risk_score_test_v9.py` | `risk_score_test.csv` and `.json` (Section 7.5: other risk scores) |
+| 11 | `build_supplementary_v9.py` | `Supplementary_Data_S1.xlsx` (model inputs as read, Table 5 provenance, assumptions with ranges tested, sources) |
 
 ### Figures: file to manuscript number
 
@@ -180,7 +183,7 @@ The GREET workbook is not included. `greet_extract_v9.py` is needed only to refr
 
 ---
 
-## Main results (Manuscript v13, base demand path)
+## Main results (Manuscript v14, base demand path)
 
 | | Exposure reduction | Cost vs. reference |
 |---|---|---|
@@ -191,6 +194,8 @@ The GREET workbook is not included. `greet_extract_v9.py` is needed only to refr
 | S2 with the North American refinery only | 46% | +3% |
 | S2, allied capacity delayed two years | 36% | +2% |
 | S2D, allied plus Missouri | 54% | +11% |
+
+**Tests of these results.** With plant costs multiplied by 0.5 to 2, the premium runs from 4.3 to 19.3% (S2), 4.8 to 22.7% (S2D, Missouri cost scaled too) and 1.1 to 6.6% (North American refinery only); the exposure reductions do not change. When 2022 supplier volumes are limited by the ramp from the observed 2022 volumes, the retrospective reduction is 37.0% (reallocation) and 27.3% (delivery country only).
 
 Under a complete loss of Chinese supply over 2025 to 2030, unmet demand is:
 - 67% under business as usual
